@@ -247,3 +247,8 @@ CommunicationFoundation/
          ├─ CommunicationException.php
          ├─ CommunicationValidationException.php
          └─ CommunicationPublishException.php
+
+
+## Public publication providers (5.1)
+
+ICommunicationAccountProvider and ICommunicationPostProvider are discovered through the normal BASE3 class map. Implementations extend the corresponding AbstractCommunication*Provider bases. They return complete public snapshots with stable IDs, no duplicated storage or authorization grant. ICommunicationAccount and ICommunicationPublishedPost add public identity, immutable publication timestamps, optional updates and explicit featured status to the existing ICommunicationPost content. A failed or partial enumeration must throw, not look like deletion. Existing outbound publisher contracts remain unchanged. No Foundation schema or runtime is introduced.

@@ -1,0 +1,3 @@
+# Privacy
+
+CommunicationFoundation defines platform-neutral communication contracts and immutable content/value models. It does not persist, transmit, authorize, log or discover personal data on its own. Consumers and providers are responsible for selecting public content, authorization of private source access, data minimization, retention, withdrawal, recipient/transfer assessment and secure storage. Public account/post provider contracts are specifically for content intended for public publication. No separate credential store, data directory or external service is introduced by this Foundation.
