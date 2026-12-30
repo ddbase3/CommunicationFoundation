@@ -25,4 +25,15 @@ interface ICommunicationPostProvider extends IBase {
 	 * @throws \RuntimeException When a complete result cannot be obtained.
 	 */
 	public function getPosts(string $accountId): iterable;
+
+	/**
+	 * Looks up one source publication of the specified account. Must enforce the
+	 * same current publication eligibility and identity as getPosts().
+	 * @param string $accountId Stable source account ID.
+	 * @param string $id Stable source publication ID.
+	 * @return ?ICommunicationPublishedPost Null only for an absent/ineligible item.
+	 * @throws \RuntimeException On incomplete or unavailable source data.
+	 * Read-only; never creates or reactivates a publication.
+	 */
+	public function getPost(string $accountId, string $id): ?ICommunicationPublishedPost;
 }

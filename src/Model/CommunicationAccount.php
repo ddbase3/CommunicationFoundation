@@ -24,12 +24,17 @@ final class CommunicationAccount implements ICommunicationAccount {
 		private readonly string $summary,
 		private readonly DateTimeImmutable $publishedAt,
 		private readonly ?ICommunicationPostMedia $avatar = null,
-		private readonly ?ICommunicationPostMedia $header = null
+		private readonly ?ICommunicationPostMedia $header = null,
+		private readonly ?string $preferredUsername = null,
+		private readonly ?string $profileUrl = null
 	) {
 		if (!preg_match('/^[a-z0-9_]{1,64}$/D', $id) || ctype_digit($id) || trim($name) === '') throw new InvalidArgumentException('Invalid public account.');
+		if ($preferredUsername !== null && (!preg_match('/^[a-z0-9_]{1,64}$/D', $preferredUsername) || ctype_digit($preferredUsername))) throw new InvalidArgumentException('Invalid preferred username.');
 	}
 
 	public function getId(): string { return $this->id; }
+	public function getPreferredUsername(): string { return $this->preferredUsername ?? $this->id; }
+	public function getProfileUrl(): ?string { return $this->profileUrl; }
 	public function getName(): string { return $this->name; }
 	public function getSummary(): string { return $this->summary; }
 	public function getAvatar(): ?ICommunicationPostMedia { return $this->avatar; }

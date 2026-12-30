@@ -16,8 +16,22 @@ use DateTimeImmutable;
 /** Public identity supplied by a communication provider, not a login or permission grant. */
 interface ICommunicationAccount {
 
-	/** Stable, globally unique local identifier and username (lower-case ASCII letters, digits, underscores; 1..64 chars, not digits only). Never reuse an exposed identity. @return string */
+	/** Stable globally unique source account identifier (lower-case ASCII letters, digits, underscores; 1..64 chars, not digits only). Distinct from the preferred handle. Never assign an exposed identity to a different source account. @return string */
 	public function getId(): string;
+
+	/**
+	 * Preferred human-readable local account handle. An exposing server may reserve
+	 * the first accepted handle permanently, independently of the source ID.
+	 * @return string Lowercase ASCII letters, digits and underscores, 1..64, not digits only.
+	 */
+	public function getPreferredUsername(): string;
+
+	/**
+	 * Canonical public profile URL, absolute HTTPS or site-root-relative.
+	 * Null means no separate human-readable profile exists.
+	 * @return ?string Read-only URL, never a login or permission grant.
+	 */
+	public function getProfileUrl(): ?string;
 
 	/** Public display name. @return string */
 	public function getName(): string;

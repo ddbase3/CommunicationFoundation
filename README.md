@@ -252,3 +252,38 @@ CommunicationFoundation/
 ## Public publication providers (5.1)
 
 ICommunicationAccountProvider and ICommunicationPostProvider are discovered through the normal BASE3 class map. Implementations extend the corresponding AbstractCommunication*Provider bases. They return complete public snapshots with stable IDs, no duplicated storage or authorization grant. ICommunicationAccount and ICommunicationPublishedPost add public identity, immutable publication timestamps, optional updates and explicit featured status to the existing ICommunicationPost content. A failed or partial enumeration must throw, not look like deletion. Existing outbound publisher contracts remain unchanged. No Foundation schema or runtime is introduced.
+
+## Provider-backed public catalogs (5.2)
+
+ICommunicationAccountProvider and ICommunicationPostProvider support direct
+source-key lookup as well as complete enumeration. Extend the Abstract*
+providers; their default lookup enumerates for small providers, while
+large sources should override it. Provider failures throw, not return
+false absence. ICommunicationAccount separates the stable ID,
+preferredUsername and optional canonical profile URL.
+ICommunicationPublishedPost separates the source post key, optional
+shared content ID and canonical public URL. Appended model constructor
+arguments are optional; existing demo providers inherit the lookup
+methods and retain their previous IDs. Consumers are responsible for
+reserving federation handles and tracking publication occurrences.
+
+## Editorial relationship metadata (5.3)
+
+ICommunicationPublishedPost::getRelatedAccountIds() supplies ordered,
+distinct stable public account IDs excluding the author. The default model
+accepts an optional appended array (empty by default). Consumers resolve
+these IDs against their published identity registry. Existing providers
+using the model require no changes; custom interface implementations must
+implement the new method. The existing ICommunicationPost tag list remains
+the provider-neutral source of social hashtag values.
+
+## Public account metadata (5.4)
+
+The existing ICommunicationAccountProvider adds getAccountMetadata(id).
+CommunicationAccountMetadata is a read-only DTO with ordered public profile
+hashtags and independently released related account IDs. Sources calculate
+the metadata at their existing visibility boundary; consumers additionally
+check target publication. AbstractCommunicationAccountProvider supplies a
+valid null result for sources without profile metadata, including the demo.
+Direct implementations of the interface must implement the new method.
+No account model, registry, permission, storage or migration is added.
