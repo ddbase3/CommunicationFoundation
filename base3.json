@@ -2,7 +2,7 @@
 	"manifestVersion": 1,
 	"name": "CommunicationFoundation",
 	"namespace": "Base3\\CommunicationFoundation",
-	"version": "5.6.0",
+	"version": "5.7.0",
 	"description": "Platform-neutral communication content, publication and discovery contracts.",
 	"license": "GPL-3.0-or-later",
 	"repository": "https://github.com/ddbase3/CommunicationFoundation",

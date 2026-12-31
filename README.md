@@ -102,3 +102,12 @@ Retrying the same request ID and identical input retrieves the original
 record, not another publication. A changed input requires a new intentional
 request. The service must not run inside another database transaction.
 IPublishingPostRepository is internal, not an exposed service.
+
+## Publishing editor capabilities (5.7)
+
+PublishingCapabilities declares optional positive code-point limits by field,
+explicit language and per-media title support, and an informational combined
+weighted text budget. Existing constructor defaults remain compatible. The
+existing capability validator enforces declared individual limits without
+truncation. Providers retain ownership of formatted total length, link and
+tag rules, media validation and the remote API. No new transport operation.

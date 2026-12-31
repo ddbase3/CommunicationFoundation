@@ -43,3 +43,5 @@ fields; it cannot instruct the server to read a local path. Provider
 credentials are extracted on the server from the owning account and never
 accepted as content fields. The Foundation owns no data storage, recipient
 or retention schedule; the runtime and project source implementation do.
+
+Declared text limits introduce no new credentials, storage or external data transfer.

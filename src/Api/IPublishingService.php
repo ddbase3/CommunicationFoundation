@@ -36,7 +36,7 @@ interface IPublishingService {
 	 * @param array $expected Exact identity/revision projection returned by prepare().
 	 * @param array $content Explicitly confirmed PublishingDraft projection.
 	 * @return array Persisted publication record; existing same request returns prior record without remote mutation.
-	 * @throws \RuntimeException Invalid/denied/stale input or conflicting request ID.
+	 * @throws \RuntimeException Invalid/denied/stale input or conflicting request ID. The code publishing_validation_rejected (optionally with a safe detail suffix) specifically identifies adapter validation failure before a ledger claim or remote mutation by this call.
 	 */
 	public function publish(int $sourceId, int $accountId, string $requestId, array $expected, array $content): array;
 

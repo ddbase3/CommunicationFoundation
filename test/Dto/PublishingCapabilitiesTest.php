@@ -64,6 +64,28 @@ final class PublishingCapabilitiesTest extends TestCase {
 		(new PublishingCapabilities(['image'], 0, 1, false, false, false))->validate(new CommunicationPost(null, 'Photo', null, [], [], null, ['extra' => true]));
 	}
 
+	public function testUnicodeFieldLimitsAndUnsupportedFields(): void {
+		$cap = new PublishingCapabilities(['image'], 1, 1, true, true, true,
+			textLimits: ['alt_text' => 3, 'caption' => 4], combinedWeightedTextLimit: 4, mediaTitle: false, language: false);
+		$valid = new CommunicationPost(null, "🩰a\nb", null, [], [new CommunicationPostMedia('file', 'image', null, null, "🩰é\n")]);
+		$cap->validate($valid);
+		self::assertSame(3, $cap->textLimits['alt_text']);
+		foreach ([
+			[new CommunicationPost(null, 'Photo', null, [], [new CommunicationPostMedia('file', 'image', null, null, '🩰é12')]), 'publishing_caption_invalid'],
+			[new CommunicationPost(null, 'OK', null, [], [new CommunicationPostMedia('file', 'image', null, null, '🩰é12')]), 'publishing_alt_text_invalid'],
+			[new CommunicationPost(null, 'OK', null, [], [new CommunicationPostMedia('file', 'image', null, 'Title')]), 'publishing_media_title_unsupported'],
+			[new CommunicationPost(null, 'OK', null, [], [new CommunicationPostMedia('file', 'image')], 'en'), 'publishing_language_unsupported']
+		] as [$post, $code]) {
+			try { $cap->validate($post); self::fail('Invalid content accepted.'); }
+			catch (CommunicationValidationException $e) { self::assertSame($code, $e->getMessage()); }
+		}
+	}
+
+	public function testInvalidFieldLimitsRejected(): void {
+		$this->expectException(CommunicationValidationException::class);
+		new PublishingCapabilities(['image'], 1, 1, true, true, true, textLimits: ['alt_text' => 0]);
+	}
+
 	public function testMetadataObjectsCannotBeSerializedAsContent(): void {
 		$this->expectException(CommunicationValidationException::class);
 		new CommunicationPost(null, 'Photo', null, [], [], null, ['extra' => new \stdClass()]);
