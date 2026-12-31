@@ -44,13 +44,14 @@ interface IPublishingService {
 	 * @param int $sourceId Authorized source entry.
 	 * @param int $offset Zero-based authorized history offset.
 	 * @param int $limit 1..100 rows.
-	 * @return array{items:list<array>,has_more:bool} Only rows with currently authorized source and account identities.
+	 * @return array{items:list<array>,has_more:bool} Only authorized rows, each with a boolean delete_supported derived from the current provider capability.
 	 */
 	public function getPosts(int $sourceId, int $offset, int $limit): array;
 
 	/** @return array Current record after one read-only remote lookup using the recorded stable ID; no creation or deletion. */
 	public function refresh(string $postId): array;
 
-	/** @return array Persisted outcome of deletion; never re-dispatch an uncertain or already completed delete. */
+	/** @return array Persisted outcome of deletion; never re-dispatch an uncertain or already completed delete.
+	 * @throws \RuntimeException If the provider does not support deletion (before mutation). */
 	public function delete(string $postId): array;
 }

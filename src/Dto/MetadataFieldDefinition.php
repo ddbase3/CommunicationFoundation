@@ -19,7 +19,7 @@ namespace Base3\CommunicationFoundation\Dto;
 
 use Base3\CommunicationFoundation\Exception\CommunicationValidationException;
 
-/** Publisher-owned, UI-neutral content-field definition. Labels are translation keys owned by the publisher. */
+/** Publisher-owned, UI-neutral content-field definition. Labels are translation keys resolved by the consuming editor; its UI catalog owns the localized strings. */
 final class MetadataFieldDefinition {
 	/**
 	 * @param string $key Content metadata key.
@@ -28,6 +28,7 @@ final class MetadataFieldDefinition {
 	 * @param string $label Translation key.
 	 * @param array<string, string> $options Value => translation key, for select types.
 	 * @param bool $required Whether an explicit value is required.
+	 * @param mixed $defaultValue Optional typed initial value for an editable proposal; null means none.
 	 */
 	public function __construct(
 		public readonly string $key,
@@ -35,7 +36,8 @@ final class MetadataFieldDefinition {
 		public readonly string $type,
 		public readonly string $label,
 		public readonly array $options = [],
-		public readonly bool $required = false
+		public readonly bool $required = false,
+		public readonly mixed $defaultValue = null
 	) {
 		ContentMetadata::validate([$key => '']);
 		if (!in_array($scope, ['post', 'media'], true) || !in_array($type, ['string', 'integer', 'number', 'boolean', 'select', 'multiselect'], true)
@@ -46,6 +48,10 @@ final class MetadataFieldDefinition {
 			if (!is_string($value) || !is_string($translationKey) || $value === '' || $translationKey === '') {
 				throw new CommunicationValidationException('Invalid metadata field option.');
 			}
+		}
+		if ($defaultValue !== null) {
+			ContentMetadata::validate([$key => $defaultValue]);
+			$this->validate([$key => $defaultValue]);
 		}
 	}
 

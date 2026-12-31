@@ -45,7 +45,7 @@ interface ICommunicationPublisher extends IBase {
 	 */
 	public function resolveTarget(IPublishingCredentials $credentials): PublishingTarget;
 	/**
-	 * Send one publication mutation; never retry internally.
+	 * Create one publication; a provider may require a preparatory upload. Never retry a mutation internally.
 	 * @param ICommunicationPublishRequest $request Prepared content and verified target.
 	 * @param IPublishingCredentials $credentials Current account credentials.
 	 * @return ICommunicationPublishResult Confirmed, rejected or unknown; raw errors must not leak.
@@ -62,6 +62,7 @@ interface ICommunicationPublisher extends IBase {
 	public function getPost(PublishingTarget $target, string $externalId, IPublishingCredentials $credentials): ICommunicationPublishResult;
 	/**
 	 * Delete precisely the recorded remote post, at most one mutation per call.
+	 * When supportsDeletion is false, reject without contacting the provider.
 	 * @param PublishingTarget $target Recorded stable target.
 	 * @param string $externalId Recorded remote post identifier.
 	 * @param IPublishingCredentials $credentials Current account credentials.

@@ -81,6 +81,27 @@ final class PublishingCapabilitiesTest extends TestCase {
 		}
 	}
 
+	public function testDefaultsApplyOnlyToProposalAndPreserveExplicitFalse(): void {
+		$cap = new PublishingCapabilities(['image'], 1, 1, true, false, false, [
+			new MetadataFieldDefinition('comments', 'post', 'boolean', 'comments', required: true, defaultValue: true),
+			new MetadataFieldDefinition('featured', 'media', 'boolean', 'featured', required: true, defaultValue: false)
+		], titleRequired: true, supportsDeletion: false);
+		$draft = new \Base3\CommunicationFoundation\Dto\PublishingDraft(['title'=>'Photo',
+			'metadata'=>['comments'=>false],'media'=>[['entry_id'=>1]]]);
+		$proposal = $cap->withDefaults($draft)->toArray();
+		self::assertSame(['comments'=>false], $proposal['metadata']);
+		self::assertSame(['featured'=>false], $proposal['media'][0]['metadata']);
+		self::assertSame([], $draft->toArray()['media'][0]['metadata']);
+		self::assertTrue($cap->titleRequired);
+		self::assertFalse($cap->supportsDeletion);
+		self::assertTrue((new PublishingCapabilities(['image'], 1, 1, true, true, true))->supportsDeletion);
+	}
+
+	public function testInvalidMetadataDefaultIsRejected(): void {
+		$this->expectException(CommunicationValidationException::class);
+		new MetadataFieldDefinition('comments','post','boolean','comments', defaultValue: 'true');
+	}
+
 	public function testInvalidFieldLimitsRejected(): void {
 		$this->expectException(CommunicationValidationException::class);
 		new PublishingCapabilities(['image'], 1, 1, true, true, true, textLimits: ['alt_text' => 0]);

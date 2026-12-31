@@ -45,3 +45,8 @@ accepted as content fields. The Foundation owns no data storage, recipient
 or retention schedule; the runtime and project source implementation do.
 
 Declared text limits introduce no new credentials, storage or external data transfer.
+
+Typed proposal defaults and deletion capability flags are non-secret content
+and operation metadata. Explicitly confirmed content metadata remains in the
+existing publication ledger; unsupported external deletion is rejected before
+dispatch. No new data store, retention policy or recipient is introduced.

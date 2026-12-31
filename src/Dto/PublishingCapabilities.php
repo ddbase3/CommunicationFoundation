@@ -29,6 +29,8 @@ final class PublishingCapabilities {
 	 * @param int|null $combinedWeightedTextLimit Informational combined provider text budget; the publisher validates its own assembled/weighted text.
 	 * @param bool $mediaTitle Supports per-media titles.
 	 * @param bool $language Supports an explicit post language.
+	 * @param bool $titleRequired Requires a non-blank post title.
+	 * @param bool $supportsDeletion Supports removal of a published remote post.
 	 */
 	public function __construct(
 		public readonly array $mediaTypes,
@@ -41,7 +43,9 @@ final class PublishingCapabilities {
 		public readonly array $textLimits = [],
 		public readonly ?int $combinedWeightedTextLimit = null,
 		public readonly bool $mediaTitle = true,
-		public readonly bool $language = true
+		public readonly bool $language = true,
+		public readonly bool $titleRequired = false,
+		public readonly bool $supportsDeletion = true
 	) {
 		if ($minMedia < 0 || $maxMedia < $minMedia) {
 			throw new CommunicationValidationException('Invalid media capabilities.');
@@ -63,6 +67,26 @@ final class PublishingCapabilities {
 		}
 	}
 
+	/**
+	 * Apply declared initial metadata values to an editable proposal only.
+	 * @param PublishingDraft $draft Source-builder proposal.
+	 * @return PublishingDraft Canonical proposal; existing values are never overwritten.
+	 * @throws CommunicationValidationException Invalid resulting draft.
+	 */
+	public function withDefaults(PublishingDraft $draft): PublishingDraft {
+		$data = $draft->toArray();
+		foreach ($this->metadataFields as $field) {
+			if ($field->defaultValue === null) continue;
+			if ($field->scope === 'post') {
+				$data['metadata'] += [$field->key => $field->defaultValue];
+			} else {
+				foreach ($data['media'] as &$item) $item['metadata'] += [$field->key => $field->defaultValue];
+				unset($item);
+			}
+		}
+		return new PublishingDraft($data);
+	}
+
 	/** Validates generic constraints and rejects unsupported metadata, rather than silently dropping it. */
 	public function validate(ICommunicationPost $post): void {
 		$media = $post->getMedia();
@@ -73,6 +97,9 @@ final class PublishingCapabilities {
 		}
 		if (!$this->language && $post->getLanguage() !== null) {
 			throw new CommunicationValidationException('publishing_language_unsupported');
+		}
+		if ($this->titleRequired && trim($post->getTitle() ?? '') === '') {
+			throw new CommunicationValidationException('publishing_title_required');
 		}
 		$this->validateText('title', $post->getTitle());
 		$this->validateText('caption', $post->getCaption());

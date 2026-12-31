@@ -111,3 +111,13 @@ weighted text budget. Existing constructor defaults remain compatible. The
 existing capability validator enforces declared individual limits without
 truncation. Providers retain ownership of formatted total length, link and
 tag rules, media validation and the remote API. No new transport operation.
+
+## Publishing capabilities (5.8)
+
+MetadataFieldDefinition may supply a typed initial value. PublishingCapabilities
+applies these only to an editable proposal, preserving explicit source values
+including false; submission validates explicit required metadata. A required
+title and remote deletion support are declared separately. Existing adapters'
+defaults remain unchanged. The consuming editor owns label/option translations;
+provider definitions supply only the keys. History rows expose delete_supported
+from the current adapter, without reading its credentials.
