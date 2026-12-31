@@ -18,6 +18,9 @@
 namespace Base3\CommunicationFoundation\Model;
 
 use Base3\CommunicationFoundation\Api\ICommunicationPost;
+use Base3\CommunicationFoundation\Dto\CommunicationLink;
+use Base3\CommunicationFoundation\Dto\CommunicationMention;
+use Base3\CommunicationFoundation\Dto\ContentMetadata;
 use Base3\CommunicationFoundation\Api\ICommunicationPostMedia;
 use Base3\CommunicationFoundation\Exception\CommunicationValidationException;
 
@@ -83,7 +86,7 @@ class CommunicationPost implements ICommunicationPost
 	 * Optional language or locale identifier of the post.
 	 *
 	 * @throws CommunicationValidationException
-	 * Thrown if tags or media contain invalid values.
+	 * Thrown if tags, media, metadata, mentions or links contain invalid values.
 	 */
 	public function __construct(
 		?string $title = null,
@@ -91,7 +94,10 @@ class CommunicationPost implements ICommunicationPost
 		?string $link = null,
 		array $tags = [],
 		array $media = [],
-		?string $language = null
+		?string $language = null,
+		private readonly array $metadata = [],
+		private readonly array $mentions = [],
+		private readonly array $links = []
 	) {
 		$this->title = $title;
 		$this->caption = $caption;
@@ -99,6 +105,17 @@ class CommunicationPost implements ICommunicationPost
 		$this->tags = self::validateTags($tags);
 		$this->media = self::validateMedia($media);
 		$this->language = $language;
+		ContentMetadata::validate($metadata);
+		foreach ($mentions as $mention) {
+			if (!$mention instanceof CommunicationMention) {
+				throw new CommunicationValidationException('Invalid mention.');
+			}
+		}
+		foreach ($links as $additionalLink) {
+			if (!$additionalLink instanceof CommunicationLink) {
+				throw new CommunicationValidationException('Invalid link.');
+			}
+		}
 	}
 
 	/**
@@ -233,4 +250,12 @@ class CommunicationPost implements ICommunicationPost
 
 		return $result;
 	}
+	/** {@inheritdoc} */
+	public function getMetadata(): array { return $this->metadata; }
+
+	/** {@inheritdoc} */
+	public function getMentions(): array { return array_values($this->mentions); }
+
+	/** {@inheritdoc} */
+	public function getLinks(): array { return array_values($this->links); }
 }

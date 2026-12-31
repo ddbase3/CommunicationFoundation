@@ -30,8 +30,8 @@ namespace Base3\CommunicationFoundation\Api;
  * systems of the target platform.
  *
  * Implementations should keep this contract free from provider-specific
- * details. Any provider-specific delivery options belong into the publish
- * request and not into the content model itself.
+ * delivery mechanics. Extensible metadata describes content, not credentials
+ * or arbitrary provider request parameters. The publisher validates field definitions.
  */
 interface ICommunicationPost
 {
@@ -39,9 +39,9 @@ interface ICommunicationPost
 	 * Returns the optional title of the post.
 	 *
 	 * Not every provider supports titles directly, but some platforms, blog-like
-	 * systems or internal renderers may use it. Publishers that do not support
-	 * titles can ignore this value or merge it into the caption according to
-	 * their own rules.
+	 * systems or internal renderers may use it. Publishers may merge it into
+	 * supported content fields, but must reject unsupported content rather than
+	 * silently dropping data.
 	 *
 	 * @return string|null
 	 * Returns the title text or null if no title is defined.
@@ -55,8 +55,8 @@ interface ICommunicationPost
 	 * visible text, caption, description or body of the published post.
 	 *
 	 * The returned value should be considered plain content input. Concrete
-	 * publishers may transform or truncate it if the target platform requires
-	 * a different format or enforces length limitations.
+	 * publishers may transform the representation. They must reject content
+	 * beyond supported limits instead of silently truncating it.
 	 *
 	 * @return string|null
 	 * Returns the caption text or null if no caption is defined.
@@ -68,8 +68,7 @@ interface ICommunicationPost
 	 *
 	 * This may point to a canonical source, landing page, article, product page
 	 * or any other relevant external destination. A provider may use this value
-	 * directly, append it to the caption or ignore it if the platform does not
-	 * support links in a meaningful way.
+	 * directly or append it to the caption; unsupported links must be rejected.
 	 *
 	 * @return string|null
 	 * Returns the link URL or null if no link is defined.
@@ -102,8 +101,8 @@ interface ICommunicationPost
 	 * intended display order of the media within the post.
 	 *
 	 * Implementations should return a stable ordered collection. Publishers may
-	 * still need to reorder, filter or reject media items if the target platform
-	 * imposes provider-specific restrictions.
+	 * reject media items if the target platform imposes provider-specific
+	 * restrictions; they must preserve ordering and not silently drop media.
 	 *
 	 * @return array<int, ICommunicationPostMedia>
 	 * Returns the ordered list of media objects.
@@ -123,4 +122,12 @@ interface ICommunicationPost
 	 * Returns the language code or null if no language is defined.
 	 */
 	public function getLanguage(): ?string;
+	/** @return array<string, string|int|float|bool|list<string>> Optional content metadata, validated by the chosen publisher. No credentials. */
+	public function getMetadata(): array;
+
+	/** @return list<\Base3\CommunicationFoundation\Dto\CommunicationMention> Native account mentions, in display order. */
+	public function getMentions(): array;
+
+	/** @return list<\Base3\CommunicationFoundation\Dto\CommunicationLink> Additional labelled external links. */
+	public function getLinks(): array;
 }

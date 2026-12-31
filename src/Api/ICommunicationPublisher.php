@@ -17,39 +17,55 @@
 
 namespace Base3\CommunicationFoundation\Api;
 
-/**
- * Publishes communication posts to a concrete target provider.
- *
- * Implementations of this interface are responsible for transforming the
- * generic communication contracts into provider-specific API calls, request
- * payloads and upload operations.
- *
- * A publisher usually represents one concrete integration, for example a
- * Tumblr publisher, a Mastodon publisher or a LinkedIn publisher. The contract
- * itself stays provider-neutral so that higher application layers can work
- * against a unified abstraction.
- *
- * Implementations are expected to validate the request according to the rules
- * and limitations of the target platform and to return a normalized publish
- * result object describing the outcome.
- */
-interface ICommunicationPublisher
-{
+use Base3\CoreFoundation\Api\IBase;
+use Base3\CommunicationFoundation\Dto\PublishingCapabilities;
+use Base3\CommunicationFoundation\Dto\PublishingTarget;
+use Base3\CommunicationFoundation\Exception\CommunicationPublishException;
+use Base3\CommunicationFoundation\Exception\CommunicationValidationException;
+
+/** Discoverable provider adapter. Authorization, account extraction, persistence and retries belong to the calling service. */
+interface ICommunicationPublisher extends IBase {
+	/** @return string Stable platform key. */
+	public function getPlatform(): string;
+	/** @return string Exact account tag used to select this implementation. */
+	public function getAccountTag(): string;
+	/** @return PublishingCapabilities Supported content and dynamic metadata definitions. No I/O. */
+	public function getCapabilities(): PublishingCapabilities;
 	/**
-	 * Publishes the given communication request.
-	 *
-	 * The implementation should convert the generic post and request metadata
-	 * into the provider-specific publication workflow, including optional media
-	 * uploads, text transformation, tag mapping, scheduling and error handling.
-	 *
-	 * The method returns a normalized result object so that calling code can
-	 * react to success and failure states in a provider-independent way.
-	 *
-	 * @param ICommunicationPublishRequest $request
-	 * The fully prepared request that should be published.
-	 *
-	 * @return ICommunicationPublishResult
-	 * Returns the normalized result of the publication attempt.
+	 * Validate all content constraints before any mutation.
+	 * @param ICommunicationPost $post Prepared content with server-controlled media sources.
+	 * @throws CommunicationValidationException Unsupported or invalid content.
 	 */
-	public function publish(ICommunicationPublishRequest $request): ICommunicationPublishResult;
+	public function validate(ICommunicationPost $post): void;
+	/**
+	 * Read-only remote verification of an account's configured target.
+	 * @param IPublishingCredentials $credentials Server-side provider credentials.
+	 * @return PublishingTarget Verified stable remote identity and display handle.
+	 * @throws CommunicationPublishException Target cannot be verified.
+	 */
+	public function resolveTarget(IPublishingCredentials $credentials): PublishingTarget;
+	/**
+	 * Send one publication mutation; never retry internally.
+	 * @param ICommunicationPublishRequest $request Prepared content and verified target.
+	 * @param IPublishingCredentials $credentials Current account credentials.
+	 * @return ICommunicationPublishResult Confirmed, rejected or unknown; raw errors must not leak.
+	 * @throws CommunicationValidationException Invalid content or target before mutation.
+	 */
+	public function publish(ICommunicationPublishRequest $request, IPublishingCredentials $credentials): ICommunicationPublishResult;
+	/**
+	 * Read the exact remote post using its recorded target and external ID.
+	 * @param PublishingTarget $target Recorded stable target.
+	 * @param string $externalId Recorded remote post identifier.
+	 * @param IPublishingCredentials $credentials Current account credentials.
+	 * @return ICommunicationPublishResult Sanitized observation, no remote mutation.
+	 */
+	public function getPost(PublishingTarget $target, string $externalId, IPublishingCredentials $credentials): ICommunicationPublishResult;
+	/**
+	 * Delete precisely the recorded remote post, at most one mutation per call.
+	 * @param PublishingTarget $target Recorded stable target.
+	 * @param string $externalId Recorded remote post identifier.
+	 * @param IPublishingCredentials $credentials Current account credentials.
+	 * @return ICommunicationPublishResult Confirmed deletion, definitive rejection or unknown.
+	 */
+	public function deletePost(PublishingTarget $target, string $externalId, IPublishingCredentials $credentials): ICommunicationPublishResult;
 }

@@ -23,3 +23,23 @@ IDs for a public account. Native tags, private relations and nonpublic
 identities must not be returned. Read-only metadata calculation does not
 persist data or create new recipients; consuming federation plugins control
 their existing publication and withdrawal processes.
+
+## Outbound publishing contracts (5.5)
+
+Content can include public captions, references to accounts, links, images and
+typed post/media metadata. Only content explicitly selected and authorized for
+external release may be transmitted. The Foundation has no network or data
+storage. Provider credentials are ephemeral and must not be serialized,
+persisted in post content, or included in diagnostic results. The owner of
+the publishing runtime must determine access, retention, withdrawal, and
+handling of dependencies on source records and the external post.
+
+## Authorized publishing application contracts (5.6)
+
+The application service contract moves only authorized entry descriptors,
+explicitly selected content, stable target references and sanitized history
+projections. The draft identifies media by native entry ID plus editable
+fields; it cannot instruct the server to read a local path. Provider
+credentials are extracted on the server from the owning account and never
+accepted as content fields. The Foundation owns no data storage, recipient
+or retention schedule; the runtime and project source implementation do.

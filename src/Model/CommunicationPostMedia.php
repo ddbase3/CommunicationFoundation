@@ -69,6 +69,8 @@ class CommunicationPostMedia implements ICommunicationPostMedia
 	 *
 	 * @param string|null $thumbnailSource
 	 * Optional local file path or remote URL of a preview image.
+	 * @param array<string, string|int|float|bool|list<string>> $metadata Optional media-specific content metadata.
+	 * @throws \Base3\CommunicationFoundation\Exception\CommunicationValidationException Invalid metadata.
 	 */
 	public function __construct(
 		string $source,
@@ -77,7 +79,8 @@ class CommunicationPostMedia implements ICommunicationPostMedia
 		?string $title = null,
 		?string $altText = null,
 		int $sortOrder = 0,
-		?string $thumbnailSource = null
+		?string $thumbnailSource = null,
+		private readonly array $metadata = []
 	) {
 		$this->source = $source;
 		$this->type = $type;
@@ -86,6 +89,7 @@ class CommunicationPostMedia implements ICommunicationPostMedia
 		$this->altText = $altText;
 		$this->sortOrder = $sortOrder;
 		$this->thumbnailSource = $thumbnailSource;
+		\Base3\CommunicationFoundation\Dto\ContentMetadata::validate($metadata);
 	}
 
 	/**
@@ -164,4 +168,6 @@ class CommunicationPostMedia implements ICommunicationPostMedia
 	{
 		return $this->thumbnailSource;
 	}
+	/** {@inheritdoc} */
+	public function getMetadata(): array { return $this->metadata; }
 }
