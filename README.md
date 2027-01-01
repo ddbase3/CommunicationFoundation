@@ -121,3 +121,11 @@ title and remote deletion support are declared separately. Existing adapters'
 defaults remain unchanged. The consuming editor owns label/option translations;
 provider definitions supply only the keys. History rows expose delete_supported
 from the current adapter, without reading its credentials.
+
+## Pull-based media delivery
+
+`IPublishingMediaUrlProvider` lets a platform publisher synchronously supply an already authorized local staged file to a remote fetcher through an expiring HTTPS URL. The source owner grants and revokes temporary access; the platform creates its remote media container and waits for readiness within the callback. Final publication occurs after revocation. No URL is part of the content DTO or publication history.
+
+The media URL provider accepts an optional MediaFoundation ImageEdit. The
+source owner renders a private derivative and revokes and removes it before
+returning. It never modifies or exposes the original as a fallback.

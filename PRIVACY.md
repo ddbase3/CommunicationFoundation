@@ -50,3 +50,9 @@ Typed proposal defaults and deletion capability flags are non-secret content
 and operation metadata. Explicitly confirmed content metadata remains in the
 existing publication ledger; unsupported external deletion is rejected before
 dispatch. No new data store, retention policy or recipient is introduced.
+
+The optional pull-media contract passes an opaque temporary HTTPS URL to a remote processor. The implementation must restrict access to the authorized prepared file and revoke it before returning; URL generation, TTL, retention and logging are the source owner’s responsibility. The Foundation does not serve or store media.
+
+The media URL provider accepts an optional MediaFoundation ImageEdit. The
+source owner renders a private derivative and revokes and removes it before
+returning. It never modifies or exposes the original as a fallback.
