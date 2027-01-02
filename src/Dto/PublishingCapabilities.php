@@ -84,7 +84,44 @@ final class PublishingCapabilities {
 				unset($item);
 			}
 		}
-		return new PublishingDraft($data);
+		$this->validateChoices($draft->metadataChoices, count($data['media']));
+		return new PublishingDraft($data, $draft->metadataChoices);
+	}
+
+	/**
+	 * Validate source-provided account choices against this provider's field definitions.
+	 * Individual options are checked separately so a choice list can exceed its selection limit.
+	 */
+	private function validateChoices(array $choices, int $mediaCount): void {
+		if (array_diff(array_keys($choices), ['post','media']) !== []) throw new CommunicationValidationException('Invalid metadata choices.');
+		$scopes = [['post', $choices['post'] ?? []]];
+		$media = $choices['media'] ?? [];
+		if (!is_array($media)) throw new CommunicationValidationException('Invalid metadata choices.');
+		foreach ($media as $index => $fields) {
+			if (!is_int($index) || $index < 0 || $index >= $mediaCount) throw new CommunicationValidationException('Invalid metadata choices.');
+			$scopes[] = ['media', $fields];
+		}
+		foreach ($scopes as [$scope, $fields]) {
+			if (!is_array($fields)) throw new CommunicationValidationException('Invalid metadata choices.');
+			foreach ($fields as $key => $options) {
+				$definition = null;
+				foreach ($this->metadataFields as $field) {
+					if ($field->scope === $scope && $field->key === $key) $definition = $field;
+				}
+				if ($definition === null || !in_array($definition->type, ['account_tags','account_list'], true)
+					|| !is_array($options) || !array_is_list($options) || count($options) > 100) {
+					throw new CommunicationValidationException('Invalid metadata choices.');
+				}
+				foreach ($options as $option) {
+					if (!is_array($option) || !array_key_exists('value', $option)
+						|| array_diff(array_keys($option), ['value','group']) !== []
+						|| (isset($option['group']) && (!is_string($option['group']) || !preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $option['group'])))) {
+						throw new CommunicationValidationException('Invalid metadata choice.');
+					}
+					$definition->validate([$key => [$option['value']]]);
+				}
+			}
+		}
 	}
 
 	/** Validates generic constraints and rejects unsupported metadata, rather than silently dropping it. */

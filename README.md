@@ -12,8 +12,8 @@ There is one outbound publishing adapter contract, `ICommunicationPublisher`, wh
 
 - Title, caption, canonical link, tags, ordered media and language are the existing content fields.
 - `CommunicationLink` is a labelled HTTP(S) destination; `CommunicationMention` is an explicit native account reference with display label.
-- `getMetadata()` returns content fields keyed by stable identifiers. Values can be strings, integers, floats, booleans or ordered lists of strings. Metadata never contains credentials or raw transport options.
-- `PublishingCapabilities` declares supported media counts/types, links, mentions, alternative text and a list of `MetadataFieldDefinition` values. Field scope is post or media. Types are string, integer, number, boolean, select, multiselect. The option labels and the field label are translation keys owned by the provider. The publishing service must expose those keys with the provider's translations when the UI is integrated. Unknown metadata is rejected. Required values and options are validated by the same definition used by consumers.
+- `getMetadata()` returns content fields keyed by stable identifiers. Values can be strings, integers, floats, booleans, ordered lists of strings or ordered lists of positioned account references. Metadata never contains credentials or raw transport options.
+- `PublishingCapabilities` declares supported media counts/types, links, mentions, alternative text and a list of `MetadataFieldDefinition` values. Field scope is post or media. Types are string, integer, number, boolean, select, multiselect, account_tags and account_list. The option labels, field labels and optional help are translation keys defined by the publisher and localized by the consuming editor. Unknown metadata is rejected. Required values and options are validated by the same definition used by consumers.
 - Media source paths for outbound delivery are server-controlled, not client-supplied. The source layer is responsible for media authorization, resolution and temporary-file lifetime.
 - Existing public discovery contracts continue to use their existing models/providers. No publication to a social network is implied by implementing a public discovery provider.
 
@@ -129,3 +129,25 @@ from the current adapter, without reading its credentials.
 The media URL provider accepts an optional MediaFoundation ImageEdit. The
 source owner renders a private derivative and revokes and removes it before
 returning. It never modifies or exposes the original as a fallback.
+
+## Positioned account selections (5.11)
+
+An account_tags field contains an ordered list of objects with exactly
+username (string), x and y (finite numbers from 0 to 1, measured from the
+left and top of the published image). An account_list field contains a list
+of usernames. Provider definitions can specify maxItems and localized help;
+the provider owns username syntax, duplicates, eligibility and limits.
+
+A source builder may supply server-only PublishingDraft metadataChoices
+in addition to the selected draft values. The prepare result exposes these
+choices separately as metadata_choices. Keys are post[field] and
+media[index][field]; each list item has a value and optional group
+translation key. Only selected values are submitted and stored in content.
+The source builder must enforce authorization and current membership of
+source-derived choices; the provider validates the selected payload.
+
+The existing IPublishingContentBuilder::assertPublishable method now takes
+the confirmed PublishingDraft as its fourth argument. Implementations must
+update the signature and recheck selections before staging and when called
+after the runtime's ledger claim. No new transport operation or data store.
+Update PublishingRuntime and any installed source builder together.

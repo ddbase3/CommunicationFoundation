@@ -30,8 +30,14 @@ use Base3\CommunicationFoundation\Model\CommunicationPost;
 final class PublishingDraft {
 	private readonly array $data;
 
-	/** @param array $data Editable JSON projection. @throws CommunicationValidationException Invalid shape or unsupported fields. */
-	public function __construct(array $data) {
+	/**
+	 * @param array $data Editable JSON projection.
+	 * @param array $metadataChoices Optional server-only editor choices, keyed by post field or media index and field.
+	 * Each choice contains a typed value and optional group translation key. Choices are not confirmed content,
+	 * are never included in toArray(), and must not be accepted from a publication request.
+	 * @throws CommunicationValidationException Invalid shape or unsupported fields.
+	 */
+	public function __construct(array $data, public readonly array $metadataChoices = []) {
 		self::fields($data, ['title', 'caption', 'link', 'language', 'tags', 'metadata', 'mentions', 'links', 'media']);
 		$tags = self::items($data['tags'] ?? []);
 		foreach ($tags as $tag) self::text($tag, false);

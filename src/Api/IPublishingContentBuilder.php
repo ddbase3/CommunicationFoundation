@@ -41,11 +41,12 @@ interface IPublishingContentBuilder extends IBase {
 	 * @param PublishingEntry $source Current authorized source.
 	 * @param PublishingEntry $account Current authorized account descriptor.
 	 * @param string $operation Current server-selected operation.
+	 * @param PublishingDraft $draft Confirmed content, including selections derived from related entries.
 	 * @return void
-	 * @throws \RuntimeException If the source or any required related data is unavailable or excluded.
+	 * @throws \RuntimeException If the source, required related data or a confirmed source-derived selection is unavailable, excluded or stale.
 	 * No remote mutation or media staging.
 	 */
-	public function assertPublishable(PublishingEntry $source, PublishingEntry $account, string $operation): void;
+	public function assertPublishable(PublishingEntry $source, PublishingEntry $account, string $operation, PublishingDraft $draft): void;
 
 	/**
 	 * Reauthorize the source and selected media, enforce source publication exclusions,

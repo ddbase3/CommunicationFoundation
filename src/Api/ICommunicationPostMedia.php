@@ -122,6 +122,6 @@ interface ICommunicationPostMedia
 	 * Returns the thumbnail source or null if no thumbnail is defined.
 	 */
 	public function getThumbnailSource(): ?string;
-	/** @return array<string, string|int|float|bool|list<string>> Optional content metadata, validated by the chosen publisher. No credentials. */
+	/** @return array<string, string|int|float|bool|list<string>|list<array{username:string,x:float|int,y:float|int}>> Optional content metadata, validated by the chosen publisher. No credentials. */
 	public function getMetadata(): array;
 }

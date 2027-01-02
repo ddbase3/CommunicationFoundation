@@ -69,7 +69,7 @@ class CommunicationPostMedia implements ICommunicationPostMedia
 	 *
 	 * @param string|null $thumbnailSource
 	 * Optional local file path or remote URL of a preview image.
-	 * @param array<string, string|int|float|bool|list<string>> $metadata Optional media-specific content metadata.
+	 * @param array<string, string|int|float|bool|list<string>|list<array{username:string,x:float|int,y:float|int}>> $metadata Optional media-specific content metadata.
 	 * @throws \Base3\CommunicationFoundation\Exception\CommunicationValidationException Invalid metadata.
 	 */
 	public function __construct(

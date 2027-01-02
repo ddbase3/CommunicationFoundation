@@ -35,7 +35,7 @@ final class ContentMetadata {
 					throw new CommunicationValidationException('Invalid metadata list.');
 				}
 				foreach ($value as $item) {
-					if (!is_string($item)) {
+					if (!is_string($item) && !self::isAccountTag($item)) {
 						throw new CommunicationValidationException('Invalid metadata list item.');
 					}
 				}
@@ -46,5 +46,21 @@ final class ContentMetadata {
 		if (count($values) > 100 || false === ($json = json_encode($values)) || strlen($json) > 65536) {
 			throw new CommunicationValidationException('Invalid metadata size or encoding.');
 		}
+	}
+
+	/**
+	 * Recognize a positioned account reference without interpreting a provider's username syntax.
+	 * @param mixed $value JSON object containing exactly username and normalized x/y coordinates.
+	 * @return bool Whether the reference is structurally valid. No I/O.
+	 */
+	public static function isAccountTag(mixed $value): bool {
+		if (!is_array($value) || count($value) !== 3 || !is_string($value['username'] ?? null)
+			|| $value['username'] === '' || strlen($value['username']) > 255 || preg_match('/[\x00-\x20\x7f]/', $value['username'])
+			|| !preg_match('//u', $value['username'])) return false;
+		foreach (['x', 'y'] as $axis) {
+			$v = $value[$axis] ?? null;
+			if ((!is_int($v) && !is_float($v)) || !is_finite((float)$v) || $v < 0 || $v > 1) return false;
+		}
+		return true;
 	}
 }

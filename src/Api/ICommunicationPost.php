@@ -122,7 +122,7 @@ interface ICommunicationPost
 	 * Returns the language code or null if no language is defined.
 	 */
 	public function getLanguage(): ?string;
-	/** @return array<string, string|int|float|bool|list<string>> Optional content metadata, validated by the chosen publisher. No credentials. */
+	/** @return array<string, string|int|float|bool|list<string>|list<array{username:string,x:float|int,y:float|int}>> Optional content metadata, validated by the chosen publisher. No credentials. */
 	public function getMetadata(): array;
 
 	/** @return list<\Base3\CommunicationFoundation\Dto\CommunicationMention> Native account mentions, in display order. */

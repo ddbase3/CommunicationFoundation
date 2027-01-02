@@ -85,6 +85,9 @@ class CommunicationPost implements ICommunicationPost
 	 * @param string|null $language
 	 * Optional language or locale identifier of the post.
 	 *
+	 * @param array<string, string|int|float|bool|list<string>|list<array{username:string,x:float|int,y:float|int}>> $metadata Optional post-specific content metadata.
+	 * @param list<\Base3\CommunicationFoundation\Dto\CommunicationMention> $mentions Optional explicit account mentions.
+	 * @param list<\Base3\CommunicationFoundation\Dto\CommunicationLink> $links Optional labelled links.
 	 * @throws CommunicationValidationException
 	 * Thrown if tags, media, metadata, mentions or links contain invalid values.
 	 */

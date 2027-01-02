@@ -24,11 +24,13 @@ final class MetadataFieldDefinition {
 	/**
 	 * @param string $key Content metadata key.
 	 * @param string $scope "post" or "media".
-	 * @param string $type "string", "integer", "number", "boolean", "select", "multiselect".
+	 * @param string $type "string", "integer", "number", "boolean", "select", "multiselect", "account_tags" (positioned username objects), "account_list" (username strings).
 	 * @param string $label Translation key.
 	 * @param array<string, string> $options Value => translation key, for select types.
 	 * @param bool $required Whether an explicit value is required.
 	 * @param mixed $defaultValue Optional typed initial value for an editable proposal; null means none.
+	 * @param int|null $maxItems Maximum selected account list items; null means the structural limit.
+	 * @param string|null $help Optional consuming-editor translation key for field guidance.
 	 */
 	public function __construct(
 		public readonly string $key,
@@ -37,11 +39,15 @@ final class MetadataFieldDefinition {
 		public readonly string $label,
 		public readonly array $options = [],
 		public readonly bool $required = false,
-		public readonly mixed $defaultValue = null
+		public readonly mixed $defaultValue = null,
+		public readonly ?int $maxItems = null,
+		public readonly ?string $help = null
 	) {
 		ContentMetadata::validate([$key => '']);
-		if (!in_array($scope, ['post', 'media'], true) || !in_array($type, ['string', 'integer', 'number', 'boolean', 'select', 'multiselect'], true)
-			|| $label === '' || (in_array($type, ['select', 'multiselect'], true) !== ($options !== []))) {
+		if (!in_array($scope, ['post', 'media'], true) || !in_array($type, ['string', 'integer', 'number', 'boolean', 'select', 'multiselect', 'account_tags', 'account_list'], true)
+			|| $label === '' || (in_array($type, ['select', 'multiselect'], true) !== ($options !== []))
+			|| ($maxItems !== null && ($maxItems < 1 || $maxItems > 100 || !in_array($type, ['account_tags','account_list'], true)))
+			|| $help === '') {
 			throw new CommunicationValidationException('Invalid metadata field definition.');
 		}
 		foreach ($options as $value => $translationKey) {
@@ -72,8 +78,12 @@ final class MetadataFieldDefinition {
 			'select' => is_string($v) && array_key_exists($v, $this->options),
 			'multiselect' => is_array($v) && array_is_list($v) && (!$this->required || $v !== [])
 				&& array_reduce($v, fn(bool $valid, mixed $item): bool => $valid && is_string($item) && array_key_exists($item, $this->options), true),
+			'account_tags' => is_array($v) && array_is_list($v) && (!$this->required || $v !== [])
+				&& array_reduce($v, static fn(bool $valid, mixed $item): bool => $valid && ContentMetadata::isAccountTag($item), true),
+			'account_list' => is_array($v) && array_is_list($v) && (!$this->required || $v !== [])
+				&& array_reduce($v, static fn(bool $valid, mixed $item): bool => $valid && is_string($item) && $item !== '' && strlen($item) <= 255, true),
 		};
-		if (!$valid) {
+		if (!$valid || ($this->maxItems !== null && count($v) > $this->maxItems)) {
 			throw new CommunicationValidationException('Invalid metadata: ' . $this->key);
 		}
 	}

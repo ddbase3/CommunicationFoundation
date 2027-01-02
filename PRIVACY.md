@@ -56,3 +56,9 @@ The optional pull-media contract passes an opaque temporary HTTPS URL to a remot
 The media URL provider accepts an optional MediaFoundation ImageEdit. The
 source owner renders a private derivative and revokes and removes it before
 returning. It never modifies or exposes the original as a fallback.
+
+Positioned account references may contain another person's public username
+and normalized image coordinates. Editor choices are authorized proposals,
+separate from confirmed content. The Foundation performs structural checks
+only and neither sends nor stores these values. The source and runtime must
+restrict choice disclosure and retention to the existing publication purpose.

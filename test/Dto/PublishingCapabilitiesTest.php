@@ -130,4 +130,48 @@ final class PublishingCapabilitiesTest extends TestCase {
 		$this->expectException(CommunicationValidationException::class);
 		new CommunicationPublishResult(CommunicationPublishResult::UNKNOWN);
 	}
+	public function testPositionedAccountsAndChoiceProjection(): void {
+		$tag = ['username'=>'example.dancer','x'=>0.5,'y'=>0.5];
+		$choices = ['post'=>['collaborators'=>[['value'=>'example.dancer','group'=>'metadata_dancer_accounts']]],
+			'media'=>[['user_tags'=>[['value'=>$tag,'group'=>'metadata_dancer_accounts']]]]];
+		$cap = new PublishingCapabilities(['image'], 1, 1, false, false, true, [
+			new MetadataFieldDefinition('user_tags','media','account_tags','metadata_image_tags', maxItems:20),
+			new MetadataFieldDefinition('collaborators','post','account_list','metadata_collaborators', maxItems:3)
+		]);
+		$draft = new \Base3\CommunicationFoundation\Dto\PublishingDraft([
+			'media'=>[['entry_id'=>42,'metadata'=>['user_tags'=>[$tag]]]],
+			'metadata'=>['collaborators'=>['example.dancer']]
+		], $choices);
+		$proposal = $cap->withDefaults($draft);
+		self::assertSame($choices, $proposal->metadataChoices);
+		self::assertArrayNotHasKey('metadata_choices', $proposal->toArray());
+		self::assertSame($draft->toArray(), $proposal->toArray());
+		$post = $draft->toPost([new CommunicationPostMedia('file','image',null,null,null,0,null,['user_tags'=>[$tag]])]);
+		$cap->validate($post);
+		self::assertSame([$tag], $post->getMedia()[0]->getMetadata()['user_tags']);
+		self::assertSame(['example.dancer'], $post->getMetadata()['collaborators']);
+	}
+
+	public function testInvalidPositionAndAccountCountAreRejected(): void {
+		$cap = new PublishingCapabilities(['image'], 1, 1, false, false, true, [
+			new MetadataFieldDefinition('user_tags','media','account_tags','metadata_image_tags', maxItems:20),
+			new MetadataFieldDefinition('collaborators','post','account_list','metadata_collaborators', maxItems:3)
+		]);
+		foreach ([
+			[['username'=>'one','x'=>1.01,'y'=>0.5], []],
+			[['username'=>'one','x'=>'0.5','y'=>0.5], []],
+			[['username'=>'one','x'=>0.5,'y'=>0.5,'private'=>'data'], []],
+			[['username'=>'one','x'=>0.5,'y'=>0.5], ['a','b','c','d']]
+		] as [$tag, $collaborators]) {
+			try {
+				$cap->validate(new CommunicationPost(null,null,null,[],[
+					new CommunicationPostMedia('file','image',null,null,null,0,null,['user_tags'=>[$tag]])
+				],null,['collaborators'=>$collaborators]));
+				self::fail('Invalid account metadata accepted.');
+			} catch (CommunicationValidationException $e) {
+				self::assertNotSame('', $e->getMessage());
+			}
+		}
+	}
+
 }
